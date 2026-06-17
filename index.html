@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 19th Birthday Leagilwe ❤️</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ff7eb3;
+            --rose-gold: #e5b3a3;
+            --lavender: #dcd0ff;
+            --white: rgba(255, 255, 255, 0.96);
+            --glass: rgba(255, 255, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(45deg, #fbc2eb 0%, #a6c1ee 100%);
+            min-height: 100vh;
+            color: #444;
+            overflow-x: hidden;
+        }
+
+        /* --- MUSIC TOGGLE (TOP CORNER) --- */
+        #music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 5000;
+            background: var(--primary);
+            color: white;
+            border: 3px solid white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #music-toggle:hover { transform: scale(1.1); }
+
+        /* --- STAGE LAYOUT --- */
+        .stage { 
+            display: none; 
+            width: 100%; 
+            min-height: 100vh; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;
+            text-align: center; 
+            padding: 20px;
+        }
+        .stage.active { display: flex; animation: fadeIn 0.8s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- STAGE 1: COUNTDOWN --- */
+        #timer { font-size: 9rem; font-weight: 800; color: white; text-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .countdown-title { color: white; font-family: 'Great Vibes'; font-size: 3rem; margin-bottom: 10px; }
+
+        /* --- STAGE 2: QUIZ --- */
+        .glass-card {
+            background: var(--white);
+            backdrop-filter: blur(15px);
+            max-width: 600px;
+            width: 95%;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+        }
+        .quiz-option {
+            display: block; width: 100%; padding: 12px; margin: 8px 0;
+            border: 2px solid var(--rose-gold); border-radius: 15px;
+            background: none; cursor: pointer; transition: 0.2s; font-weight: 600; font-family: 'Poppins';
+            font-size: 0.9rem;
+        }
+        .quiz-option:hover { background: var(--rose-gold); color: white; transform: scale(1.02); }
+
+        /* --- STAGE 3: ENVELOPE (POP-OUT) --- */
+        .envelope-container { position: relative; transition: all 1s ease; }
+        .envelope-wrapper {
+            position: relative; width: 350px; height: 230px;
+            background: var(--primary); border-radius: 0 0 15px 15px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); cursor: pointer;
+        }
+        .flap {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-left: 175px solid transparent; border-right: 175px solid transparent;
+            border-top: 130px solid #ff4d6d; transform-origin: top;
+            transition: transform 0.6s ease; z-index: 5;
+        }
+        .open-flap .flap { transform: rotateX(180deg); z-index: 0; }
+        
+        .letter-paper {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 90%; height: 80%; background: white; z-index: 2;
+            padding: 20px; transition: all 1s ease; opacity: 0; border-radius: 5px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+        .rising .letter-paper { transform: translate(-50%, -160px); opacity: 1; height: 130%; }
+        .letter-text-content {
+            color: var(--primary); font-family: 'Dancing Script', cursive; font-size: 1.1rem; line-height: 1.3;
+        }
+
+        .zoom-out-effect { animation: zoomOut 1.5s forwards; }
+        @keyframes zoomOut { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.2); opacity: 0; } }
+
+        /* --- STAGE 4: REVEAL --- */
+        .reveal-container { max-width: 900px; margin: 0 auto; padding-top: 100px; padding-bottom: 100px; z-index: 10;}
+        .bday-img {
+            width: 280px; height: 280px; object-fit: cover; border-radius: 50%;
+            border: 10px solid white; box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            margin: 30px 0; cursor: pointer; position: relative; z-index: 10;
+        }
+        .bday-title { font-family: 'Great Vibes', cursive; font-size: 4.5rem; color: #d81b60; margin-bottom: 10px; }
+        
+        /* Floating Layer */
+        .floating-memories {
+            position: fixed; width: 100%; height: 100%; top: 0; left: 0;
+            pointer-events: none; z-index: 50; opacity: 0.9;
+        }
+        .float-img {
+            position: absolute; width: 130px; height: 130px; object-fit: cover;
+            border-radius: 20px; border: 4px solid white; pointer-events: auto;
+            cursor: pointer; animation: floating 6s ease-in-out infinite;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15); transition: 0.3s;
+        }
+        @keyframes floating { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-30px) rotate(5deg); } }
+
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 15px; margin-top: 50px; padding: 20px;
+        }
+        .grid-img {
+            width: 100%; height: 160px; object-fit: cover; border-radius: 15px;
+            border: 4px solid white; cursor: pointer; transition: 0.3s;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-restart {
+            background: linear-gradient(45deg, #d81b60, #ff758c);
+            color: white; border: 4px solid #fff;
+            padding: 18px 45px; border-radius: 50px; font-weight: bold;
+            cursor: pointer; margin-top: 60px; text-transform: uppercase;
+            font-size: 1.1rem; box-shadow: 0 10px 20px rgba(216, 27, 96, 0.3);
+            transition: 0.4s;
+        }
+        .btn-restart:hover { transform: scale(1.05); background: #b0174b; }
+
+        .typewriter-text { 
+            line-height: 1.8; color: #444; font-size: 1.05rem; text-align: left; 
+            max-width: 100%; white-space: pre-wrap; margin-bottom: 20px;
+        }
+
+        /* --- PREVIEW MODAL --- */
+        #preview-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 6000; justify-content: center; align-items: center;
+        }
+        #preview-modal img { max-width: 90%; max-height: 85%; border: 6px solid white; border-radius: 15px; }
+
+        /* --- BALLOONS --- */
+        .balloon { position: fixed; bottom: -100px; width: 50px; height: 70px; border-radius: 50%; z-index: 99; animation: floatUp 8s linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(0); } 100% { transform: translateY(-120vh); } }
+    </style>
+</head>
+<body>
+
+    <!-- Music Control -->
+    <button id="music-toggle" onclick="toggleMusic()">
+        <i id="music-icon" class="fas fa-play"></i>
+    </button>
+    <audio id="bg-audio" loop>
+        <source src="Assets/Ndizakuwe.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" onclick="closePreview()">
+        <img id="modal-img" src="">
+    </div>
+
+    <!-- Stage 1: Countdown -->
+    <div id="stage1" class="stage active">
+        <h2 class="countdown-title">Leagilwe's Birthday Surprise...</h2>
+        <div id="timer">10</div>
+    </div>
+
+    <!-- Stage 2: The Quiz -->
+    <div id="stage2" class="stage">
+        <div class="glass-card">
+            <h2 style="color: var(--primary); margin-bottom: 10px;">How Well Do You Know Our Friendship?</h2>
+            <p style="font-size: 0.85rem; margin-bottom: 20px; color: #777;">Answer correctly to unlock your wish (7/10)</p>
+            <div id="quiz-container">
+                <h3 id="question-text" style="margin-bottom: 15px; font-size: 1.1rem;">Question?</h3>
+                <div id="options-container"></div>
+            </div>
+            <p style="margin-top: 15px; font-weight: bold; color: var(--primary);">Progress <span id="q-count">1</span>/11</p>
+        </div>
+    </div>
+
+    <!-- Stage 3: The Mail -->
+    <div id="stage3" class="stage">
+        <div class="envelope-container" id="env-container">
+            <div class="envelope-wrapper" id="envelope" onclick="triggerLetterReveal()">
+                <div class="flap"></div>
+                <div class="letter-paper">
+                    <div class="letter-text-content">
+                        Hi bestie,<br>thank you for being my friend,<br>I love you so much! ❤️
+                    </div>
+                </div>
+                <div style="position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); z-index: 6; font-size: 45px;">💖</div>
+            </div>
+        </div>
+        <p id="click-instruction" style="color: white; font-weight: bold; margin-top: 40px; letter-spacing: 2px; text-shadow: 0 2px 5px rgba(0,0,0,0.2);">TAP TO UNLOCK YOUR WISH</p>
+    </div>
+
+    <!-- Stage 4: The Reveal -->
+    <div id="stage4" class="stage reveal-container">
+        <!-- Floating Pictures (Above content, readable) -->
+        <div class="floating-memories">
+            <img src="Assets/leagile p1.jpeg" class="float-img" style="top: 10%; left: 5%; animation-delay: 0s;" onclick="openPreview(this.src)">
+            <img src="Assets/leagile p2.jpeg" class="float-img" style="top: 40%; right: 5%; animation-delay: 0.5s;" onclick="openPreview(this.src)">
+            <img src="Assets/leagile p4.jpeg" class="float-img" style="top: 75%; left: 8%; animation-delay: 1.5s;" onclick="openPreview(this.src)">
+            <img src="Assets/leagile p5.jpeg" class="float-img" style="top: 70%; right: 12%; animation-delay: 2s;" onclick="openPreview(this.src)">
+        </div>
+
+        <div class="glass-card" style="max-width: 100%; position: relative; z-index: 10;">
+            <h1 class="bday-title">Happy 19th Birthday Leagilwe!</h1>
+            
+            <!-- Long Birthday Message with Typewriter -->
+            <div id="main-message" class="typewriter-text"></div>
+            
+            <img src="Assets/leagile p3.jpeg" alt="Birthday Girl" class="bday-img" onclick="openPreview(this.src)">
+
+            <h3 style="margin-top: 50px; text-transform: uppercase; letter-spacing: 3px; color: #d81b60;">Memory Collection</h3>
+            
+            <div class="gallery-grid">
+                <img src="Assets/1.jpeg" class="grid-img" onclick="openPreview(this.src)">
+                <img src="Assets/2.jpeg" class="grid-img" onclick="openPreview(this.src)">
+                <img src="Assets/3.jpeg" class="grid-img" onclick="openPreview(this.src)">
+                <img src="Assets/4.jpeg" class="grid-img" onclick="openPreview(this.src)">
+                <img src="Assets/5.jpeg" class="grid-img" onclick="openPreview(this.src)">
+            </div>
+
+            <button class="btn-restart" onclick="restartSurprise()">🎁 Unwrap Surprise Again 🎁</button>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bg-audio');
+        const musicIcon = document.getElementById('music-icon');
+        let isMusicPlaying = false;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                audio.pause();
+                musicIcon.className = 'fas fa-play';
+            } else {
+                audio.play();
+                musicIcon.className = 'fas fa-pause';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        /* --- TYPEWRITER ENGINE --- */
+        function typeWriter(id, text, speed) {
+            let i = 0;
+            const element = document.getElementById(id);
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        /* --- QUIZ DATA --- */
+        const quizData = [
+            { q: "When did we officially start talking on WhatsApp?", a: ["12 August 2023", "12 September 2023", "21 August 2023", "12 August 2022"], c: 0 },
+            { q: "What is my favourite physical feature of yours?", a: ["Your eyes", "Your lips", "Your legs", "Your entire face"], c: 3 },
+            { q: "Which Bible verse reminds me most of you?", a: ["Proverbs 27:17", "Song of Solomon 4:7", "Philippians 1:3", "Psalm 23:1"], c: 2 },
+            { q: "How would I describe you to someone who never met you?", a: ["She’s occasionally tolerable.", "She’s permanently searching for trouble.", "She’s the love of my life and one of God’s greatest gifts.", "She’s just a friend."], c: 2 },
+            { q: "What small thing you do never fails to make me smile?", a: ["Burst into song", "Suddenly realise how pretty you look in a video", "Pretend to be innocent after chaos", "Planning revenge"], c: 1 },
+            { q: "What is one thing I love most about your personality?", a: ["With you, there is never a dull moment", "How serious you are", "Spilling the tea", "Ignoring messages"], c: 0 },
+            { q: "What do I admire most about you?", a: ["The way you dress", "The way you carry yourself", "The effort you’ve put into becoming the person you are today", "Your hair"], c: 2 },
+            { q: "Which of these reminds me most of you?", a: ["CUM Books", "A field of white roses", "A Bible", "A handwritten letter"], c: 2 },
+            { q: "Who do I compare you to when you're ready to fight somebody?", a: ["Oprah Winfrey", "Maya Angelou", "Mike Tyson", "Maya Angelou + Mike Tyson"], c: 3 },
+            { q: "Which moment would I choose over and over?", a: ["3 a.m. laughs", "Endless pictures", "Spending every day beside you, holding hands and cuddling", "Dream holiday"], c: 2 },
+            { q: "Bonus: If I could describe our friendship as a place, where would it be?", a: ["Paris", "The Maldives", "The Seychelles", "A quiet garden of white roses and a gentle stream"], c: 3 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startCountdown() {
+            let count = 10;
+            const timerEl = document.getElementById('timer');
+            const interval = setInterval(() => {
+                count--;
+                timerEl.innerText = count;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    showStage('stage2');
+                    loadQuestion();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQ];
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('q-count').innerText = currentQ + 1;
+            const options = document.getElementById('options-container');
+            options.innerHTML = '';
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(i);
+                options.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(i) {
+            if (i === quizData[currentQ].c) score++;
+            currentQ++;
+            if (currentQ < quizData.length) {
+                loadQuestion();
+            } else {
+                if (score >= 7) showStage('stage3');
+                else { alert(`Score: ${score}/11. Leagilwe, try again!`); restartSurprise(); }
+            }
+        }
+
+        function triggerLetterReveal() {
+            const wrapper = document.getElementById('envelope');
+            const container = document.getElementById('env-container');
+            const instruction = document.getElementById('click-instruction');
+            
+            wrapper.classList.add('open-flap');
+            instruction.style.opacity = "0";
+            
+            setTimeout(() => {
+                wrapper.classList.add('rising');
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                if(!isMusicPlaying) toggleMusic();
+            }, 800);
+
+            setTimeout(() => {
+                container.classList.add('zoom-out-effect');
+                setTimeout(() => {
+                    showStage('stage4');
+                    startBalloons();
+                    const longMessage = `Dear Leagilwe.\n\nThere are some people who enter your life and leave a mark, and then there are some people who enter your life and become part of the story itself. The kind of people whose names become attached to memories, whose laughter becomes familiar, whose presence becomes so natural that you almost forget there was ever a time before them. You are one of those people. The kind of person who arrived quietly and somehow became impossible to imagine life without.\n\nWhen I think about you, I always find myself returning to Philippians 1:3: “I thank my God every time I remember you.” For the longest time, I thought it was simply a beautiful verse. Now I understand it. Because every time I think of you, I find myself overwhelmed by gratitude. Not because you have done some grand, extraordinary thing, but because your presence alone has been one of God’s greatest gifts to me.\n\nSometimes I stop and think about how unlikely it all is. Out of all the people in the world, somehow I got you. Somehow I got to know your heart, your laugh, your humour, your stubbornness, your compassion, your faith, and all the little things that make you unmistakably you. And every single time I think about that, I feel incredibly blessed.\n\nOne of my favourite things about you is that your beauty has never been limited to what people see when they look at you. Yes, you are beautiful—so beautiful, in fact, that whenever you make one of those videos and suddenly realise how pretty you look, I have to fight the urge to tell you that the rest of us reached that conclusion a long time ago. But the beauty I admire most has always been the kind that cannot be captured by a camera. It is found in the way you care for people, the way you listen, the way you stay, the way you make people feel seen and valued.\n\nBeing your friend has changed me in ways you probably do not even realise. Whether you know it or not, you have left fingerprints on parts of my life that will always carry traces of you. You took the time to know me, to understand me, to be patient with me, and to walk alongside me. That is not something I will ever take for granted.\n\nWhenever I think about our friendship, I always picture a garden. A beautiful garden filled with white roses stretching endlessly beneath the sunlight, a gentle stream flowing through it, the sound of water dancing over stone, and peace everywhere. That is what your friendship feels like to me.\n\nOf course, there is also the small matter of the fact that if I had been born a man, your life would have been in serious danger. Serious danger, LeAgilwe. There is absolutely no chance I would have allowed another man to marry you without first making a very compelling case for myself. Sharp. Finished.\n\nWhich means I now have to accept the fact that one day some lucky man will get to marry you. And when that day comes, I hope he understands exactly what he has been given. Because whichever man eventually gets you has inherited a national treasure. I hope he spends the rest of his life thanking God for entrusting him with someone so precious.\n\nAs for me, I am still waiting for the day I can proudly say, “I know Advocate LeAgilwe.” I already know how it is going to go. Somebody is going to stress me, I am going to make one phone call, and suddenly justice will prevail.\n\nWhen I think about the future, I smile. I smile because I can already picture us years from now, successful, thriving, pulling up to breakfast in our fancy cars, laughing about things that probably are not that funny, and watching our children become best friends.\n\nAs you step into nineteen, my prayer for you is simple. I pray that God blesses you abundantly. I pray that He protects you, guides you, and surrounds you with favour. I pray that you never forget how wonderfully made you are, because every time I look at your life, I see the evidence of God’s intentional handiwork.\n\nThank you for your friendship. Thank you for your patience. Thank you for your kindness. Thank you for being one of the greatest gifts God has ever placed in my life.\n\nHappy 19th Birthday, LeAgilwe.\n\nI thank my God every time I remember you.`;
+                    typeWriter("main-message", longMessage, 30);
+                }, 1000);
+            }, 3000);
+        }
+
+        function showStage(id) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function startBalloons() {
+            const colors = ['#ff758c', '#ff7eb3', '#fbc2eb', '#a6c1ee', '#84fab0'];
+            setInterval(() => {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                b.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 8000);
+            }, 600);
+        }
+
+        function openPreview(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('preview-modal').style.display = 'flex';
+        }
+
+        function closePreview() {
+            document.getElementById('preview-modal').style.display = 'none';
+        }
+
+        function restartSurprise() {
+            location.reload();
+        }
+
+        window.onload = startCountdown;
+    </script>
+</body>
+</html>
